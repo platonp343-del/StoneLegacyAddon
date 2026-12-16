@@ -2,15 +2,14 @@ package dikiy.weever.stone_legacy.event;
 
 import com.github.standobyte.jojo.init.power.non_stand.ModPowers;
 import com.github.standobyte.jojo.power.impl.nonstand.INonStandPower;
-import com.github.standobyte.jojo.util.mc.damage.ModDamageSources;
 import dikiy.weever.stone_legacy.StoneLegacyAddon;
 import dikiy.weever.stone_legacy.capability.PillarmanUtilCap;
 import dikiy.weever.stone_legacy.capability.PillarmanUtilProvider;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -35,9 +34,6 @@ public class UltimateLifeformHandler {
             return false;
         }
         if (source == DamageSource.LAVA || source.isFire() || source == DamageSource.DROWN) {
-            return true;
-        }
-        if (source == ModDamageSources.SUNLIGHT) {
             return true;
         }
         String msgId = source.getMsgId();
