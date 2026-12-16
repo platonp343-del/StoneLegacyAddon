@@ -7,10 +7,10 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraftforge.common.util.INBTSerializable;
 
-
 public class PillarmanUtilCap implements INBTSerializable<CompoundNBT> {
     private final LivingEntity entity;
     private boolean hamonUser = false;
+    private boolean ultimateLifeform = false;
 
     public PillarmanUtilCap(LivingEntity entity) {
         this.entity = entity;
@@ -27,12 +27,21 @@ public class PillarmanUtilCap implements INBTSerializable<CompoundNBT> {
         }
     }
 
+    public boolean isUltimateLifeform() {
+        return this.ultimateLifeform;
+    }
+
+    public void setUltimateLifeform(boolean ultimateLifeform) {
+        this.ultimateLifeform = ultimateLifeform;
+    }
+
     public void syncWithAnyPlayer(ServerPlayerEntity player) {
         AddonPackets.sendToClient(new TrPillarmanDataPacket(entity.getId(), hamonUser), player);
     }
 
     public void onClone(PillarmanUtilCap old, boolean wasDeath) {
         this.hamonUser = old.hamonUser;
+        this.ultimateLifeform = old.ultimateLifeform;
     }
 
     public void onTracking(ServerPlayerEntity tracking) {
@@ -50,11 +59,13 @@ public class PillarmanUtilCap implements INBTSerializable<CompoundNBT> {
     public CompoundNBT serializeNBT() {
         CompoundNBT nbt = new CompoundNBT();
         nbt.putBoolean("hamonUser", this.hamonUser);
+        nbt.putBoolean("ultimateLifeform", this.ultimateLifeform);
         return nbt;
     }
 
     @Override
     public void deserializeNBT(CompoundNBT compoundNBT) {
         this.hamonUser = compoundNBT.getBoolean("hamonUser");
+        this.ultimateLifeform = compoundNBT.getBoolean("ultimateLifeform");
     }
 }
