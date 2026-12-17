@@ -15,5 +15,7 @@
   "action.stone_legacy.vampirism_wait_order": "\"Сидеть\"",
 
   "commands.jojozombie.setowner.success.single": "Владелец %s успешно установлен для %s",
-  "commands.jojozombie.setowner.success.multiple": "Владелец %s успешно установлен для %s сущностей"
+  "commands.jojozombie.setowner.success.multiple": "Владелец %s успешно установлен для %s сущностей",
+  "advancement.stone_legacy.ultimate_lifeform.title": "Совершенное существо",
+  "advancement.stone_legacy.ultimate_lifeform.desc": "Пробудите истинную форму человека из колонн с помощью Каменной маски и Красного камня Эйши"
 }
