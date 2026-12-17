@@ -72,7 +72,7 @@ public class UltimateLifeformHandler {
                 entity.clearFire();
             }
 
-            if (entity.hasEffect(ModStatusEffects.SUN_RESISTANCE.get()) == false) {
+            if (!entity.hasEffect(ModStatusEffects.SUN_RESISTANCE.get())) {
                 entity.addEffect(new EffectInstance(ModStatusEffects.SUN_RESISTANCE.get(), 40, 4, false, false));
             }
 
