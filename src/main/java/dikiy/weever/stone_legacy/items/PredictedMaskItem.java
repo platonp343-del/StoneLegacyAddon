@@ -8,12 +8,16 @@ import com.github.standobyte.jojo.power.impl.nonstand.INonStandPower;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanData;
 import dikiy.weever.stone_legacy.capability.PillarmanUtilProvider;
 import dikiy.weever.stone_legacy.event.UltimateLifeformHandler;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.IArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.EffectInstance;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.world.World;
 
@@ -64,8 +68,27 @@ public class PredictedMaskItem extends StoneMaskItem {
         player.playSound(SoundEvents.TOTEM_USE, 1.0F, 1.0F);
         player.addEffect(new EffectInstance(ModStatusEffects.RESOLVE.get(), 600, 2));
 
+        grantUltimateAdvancement(player);
         returnMaskToInventory(player, stack);
         return true;
+    }
+
+    private void grantUltimateAdvancement(PlayerEntity player) {
+        if (player instanceof ServerPlayerEntity) {
+            ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
+            if (serverPlayer.getServer() != null) {
+                Advancement advancement = serverPlayer.getServer().getAdvancements()
+                        .getAdvancement(new ResourceLocation("stone_legacy", "ultimate_lifeform"));
+                if (advancement != null) {
+                    AdvancementProgress progress = serverPlayer.getAdvancements().getOrStartProgress(advancement);
+                    if (!progress.isDone()) {
+                        for (String criterion : progress.getRemainingCriteria()) {
+                            serverPlayer.getAdvancements().award(advancement, criterion);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private void returnMaskToInventory(PlayerEntity player, ItemStack stack) {
