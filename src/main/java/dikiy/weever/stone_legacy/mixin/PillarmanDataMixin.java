@@ -1,6 +1,5 @@
 package dikiy.weever.stone_legacy.mixin;
 
-import com.github.standobyte.jojo.init.ModStatusEffects;
 import com.github.standobyte.jojo.power.impl.nonstand.TypeSpecificData;
 import com.github.standobyte.jojo.power.impl.nonstand.type.NonStandPowerType;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanData;
@@ -27,9 +26,6 @@ public abstract class PillarmanDataMixin extends TypeSpecificData {
             if (isUltimate) {
                 user.clearFire();
                 user.setRemainingFireTicks(0);
-                if (user.hasEffect(ModStatusEffects.SUN_BURN.get())) {
-                    user.removeEffect(ModStatusEffects.SUN_BURN.get());
-                }
             }
         }
     }
