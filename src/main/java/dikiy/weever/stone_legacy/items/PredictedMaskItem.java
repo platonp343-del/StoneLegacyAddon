@@ -30,6 +30,10 @@ public class PredictedMaskItem extends StoneMaskItem {
         this.predictionMode = properties.predictionMode;
     }
 
+    public PillarmanData.Mode getMode() {
+        return this.predictionMode;
+    }
+
     public PillarmanData.Mode getPredictionMode() {
         return this.predictionMode;
     }
