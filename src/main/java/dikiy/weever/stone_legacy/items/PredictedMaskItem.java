@@ -1,10 +1,11 @@
 package dikiy.weever.stone_legacy.items;
 
 import com.github.standobyte.jojo.init.ModStatusEffects;
+import com.github.standobyte.jojo.init.power.non_stand.ModPowers;
 import com.github.standobyte.jojo.item.StoneMaskItem;
 import com.github.standobyte.jojo.power.impl.nonstand.INonStandPower;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanData;
-import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanUtil;
+import dikiy.weever.stone_legacy.capability.PillarmanUtilProvider;
 import dikiy.weever.stone_legacy.event.UltimateLifeformHandler;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
@@ -51,7 +52,7 @@ public class PredictedMaskItem extends StoneMaskItem {
 
     private boolean tryActivateUltimate(PlayerEntity player, ItemStack stack, Hand hand) {
         boolean isPillarman = INonStandPower.getNonStandPowerOptional(player)
-                .map(power -> power.getType() != null && PillarmanUtil.isPillarman(player))
+                .map(power -> power.getType() == ModPowers.PILLAR_MAN.get())
                 .orElse(false);
 
         if (!isPillarman) {
@@ -70,7 +71,11 @@ public class PredictedMaskItem extends StoneMaskItem {
         }
 
         if (!player.level.isClientSide()) {
-            UltimateLifeformHandler.setUltimatePillarman(player, true);
+            player.getCapability(PillarmanUtilProvider.CAPABILITY).ifPresent(cap -> {
+                cap.setUltimateLifeform(true);
+                cap.setHamonUser(true);
+            });
+
             UltimateLifeformHandler.applyUltimateAttributes(player);
             player.setHealth(player.getMaxHealth());
             player.playSound(SoundEvents.TOTEM_USE, 1.0F, 1.0F);
