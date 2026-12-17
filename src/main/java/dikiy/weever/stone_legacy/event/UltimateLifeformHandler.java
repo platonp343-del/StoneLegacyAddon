@@ -11,6 +11,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.potion.Effect;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Effects;
 import net.minecraft.util.DamageSource;
@@ -24,6 +25,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = "stone_legacy")
@@ -80,6 +83,17 @@ public class UltimateLifeformHandler {
         }
     }
 
+    private static boolean isSunNegativeEffect(Effect effect) {
+        if (effect == null || effect == ModStatusEffects.SUN_RESISTANCE.get()) {
+            return false;
+        }
+        if (effect.getRegistryName() != null) {
+            String path = effect.getRegistryName().getPath().toLowerCase();
+            return path.contains("sun") || path.contains("ultraviolet") || path.contains("uv");
+        }
+        return false;
+    }
+
     private static boolean isImmuneDamage(DamageSource source) {
         if (source == null) {
             return false;
@@ -100,7 +114,7 @@ public class UltimateLifeformHandler {
     public static void onPotionApplicable(PotionEvent.PotionApplicableEvent event) {
         LivingEntity entity = event.getEntityLiving();
         if (entity != null && isUltimatePillarman(entity) && event.getPotionEffect() != null) {
-            if (event.getPotionEffect().getEffect() == ModStatusEffects.SUN_BURN.get()) {
+            if (isSunNegativeEffect(event.getPotionEffect().getEffect())) {
                 event.setResult(Event.Result.DENY);
             }
         }
@@ -115,8 +129,14 @@ public class UltimateLifeformHandler {
                 entity.setRemainingFireTicks(0);
             }
 
-            if (entity.hasEffect(ModStatusEffects.SUN_BURN.get())) {
-                entity.removeEffect(ModStatusEffects.SUN_BURN.get());
+            List<Effect> toRemove = new ArrayList<>();
+            for (EffectInstance inst : entity.getActiveEffects()) {
+                if (isSunNegativeEffect(inst.getEffect())) {
+                    toRemove.add(inst.getEffect());
+                }
+            }
+            for (Effect eff : toRemove) {
+                entity.removeEffect(eff);
             }
 
             if (!entity.level.isClientSide()) {
