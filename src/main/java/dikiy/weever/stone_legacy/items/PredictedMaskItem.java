@@ -5,10 +5,8 @@ import com.github.standobyte.jojo.item.StoneMaskItem;
 import com.github.standobyte.jojo.power.impl.nonstand.INonStandPower;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanData;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanUtil;
-import dikiy.weever.stone_legacy.capability.PillarmanUtilCap;
 import dikiy.weever.stone_legacy.capability.PillarmanUtilCapProvider;
 import dikiy.weever.stone_legacy.event.UltimateLifeformHandler;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
@@ -44,14 +42,24 @@ public class PredictedMaskItem extends StoneMaskItem {
 
     @Override
     public void onArmorTick(ItemStack stack, World world, PlayerEntity player) {
-        if (!world.isClientSide() && player.isOnFire() || player.getHealth()  power.getType() != null && PillarmanUtil.isPillarman(player))
+        if (!world.isClientSide() && (player.isOnFire() || !(player.getHealth() >= player.getMaxHealth()) || player.hasEffect(ModStatusEffects.BLEEDING.get()))) {
+            if (tryActivateUltimate(player, stack, null)) {
+                return;
+            }
+        }
+        super.onArmorTick(stack, world, player);
+    }
+
+    private boolean tryActivateUltimate(PlayerEntity player, ItemStack stack, Hand hand) {
+        boolean isPillarman = INonStandPower.getNonStandPowerOptional(player)
+                .map(power -> power.getType() != null && PillarmanUtil.isPillarman(player))
                 .orElse(false);
 
         if (!isPillarman) {
             return false;
         }
 
-        boolean hasBlood = player.getHealth() < player.getMaxHealth()
+        boolean hasBlood = !(player.getHealth() >= player.getMaxHealth())
                 || player.hasEffect(ModStatusEffects.BLEEDING.get())
                 || player.isCreative();
 
@@ -97,3 +105,13 @@ public class PredictedMaskItem extends StoneMaskItem {
         }
     }
 }
+
++-+-
+    +-
+    +-
+    +-
+    +-
+    +-
+    +-
+    +-
+    +-
