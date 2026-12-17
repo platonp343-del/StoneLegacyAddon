@@ -2,8 +2,6 @@ package dikiy.weever.stone_legacy.event;
 
 import com.github.standobyte.jojo.init.ModStatusEffects;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanUtil;
-import dikiy.weever.stone_legacy.capability.PillarmanUtilCap;
-import dikiy.weever.stone_legacy.capability.PillarmanUtilCapProvider;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.Attributes;
@@ -30,13 +28,9 @@ public class UltimateLifeformHandler {
     private static final UUID ULTIMATE_ARMOR_UUID = UUID.fromString("c3d4e5f6-a7b8-9012-cdef-123456789012");
 
     public static void setUltimatePillarman(PlayerEntity player, boolean value) {
-        if (player == null) {
-            return;
+        if (player != null) {
+            player.getPersistentData().putBoolean(ULTIMATE_TAG, value);
         }
-        player.getPersistentData().putBoolean(ULTIMATE_TAG, value);
-        player.getCapability(PillarmanUtilCapProvider.PILLARMAN_UTIL_CAP).ifPresent(cap -> {
-            cap.setUltimateLifeform(value);
-        });
     }
 
     public static boolean isUltimatePillarman(LivingEntity entity) {
@@ -47,12 +41,7 @@ public class UltimateLifeformHandler {
         if (!PillarmanUtil.isPillarman(player)) {
             return false;
         }
-        if (player.getPersistentData().getBoolean(ULTIMATE_TAG)) {
-            return true;
-        }
-        return player.getCapability(PillarmanUtilCapProvider.PILLARMAN_UTIL_CAP)
-                .map(PillarmanUtilCap::isUltimateLifeform)
-                .orElse(false);
+        return player.getPersistentData().getBoolean(ULTIMATE_TAG);
     }
 
     public static void applyUltimateAttributes(PlayerEntity player) {
