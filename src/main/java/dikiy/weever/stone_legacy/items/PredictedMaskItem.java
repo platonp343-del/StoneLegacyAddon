@@ -5,7 +5,6 @@ import com.github.standobyte.jojo.item.StoneMaskItem;
 import com.github.standobyte.jojo.power.impl.nonstand.INonStandPower;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanData;
 import com.github.standobyte.jojo.power.impl.nonstand.type.pillarman.PillarmanUtil;
-import dikiy.weever.stone_legacy.capability.PillarmanUtilCapProvider;
 import dikiy.weever.stone_legacy.event.UltimateLifeformHandler;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
@@ -71,10 +70,7 @@ public class PredictedMaskItem extends StoneMaskItem {
         }
 
         if (!player.level.isClientSide()) {
-            player.getCapability(PillarmanUtilCapProvider.PILLARMAN_UTIL_CAP).ifPresent(cap -> {
-                cap.setUltimateLifeform(true);
-            });
-
+            UltimateLifeformHandler.setUltimatePillarman(player, true);
             UltimateLifeformHandler.applyUltimateAttributes(player);
             player.setHealth(player.getMaxHealth());
             player.playSound(SoundEvents.TOTEM_USE, 1.0F, 1.0F);
