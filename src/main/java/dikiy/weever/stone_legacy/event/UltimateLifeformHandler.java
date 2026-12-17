@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Effects;
 import net.minecraft.util.DamageSource;
@@ -23,9 +24,20 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = "stone_legacy")
 public class UltimateLifeformHandler {
 
+    private static final String ULTIMATE_TAG = "StoneLegacyUltimateLifeform";
     private static final UUID ULTIMATE_HEALTH_UUID = UUID.fromString("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
     private static final UUID ULTIMATE_DAMAGE_UUID = UUID.fromString("b2c3d4e5-f6a7-8901-bcde-f12345678901");
     private static final UUID ULTIMATE_ARMOR_UUID = UUID.fromString("c3d4e5f6-a7b8-9012-cdef-123456789012");
+
+    public static void setUltimatePillarman(PlayerEntity player, boolean value) {
+        if (player == null) {
+            return;
+        }
+        player.getPersistentData().putBoolean(ULTIMATE_TAG, value);
+        player.getCapability(PillarmanUtilCapProvider.PILLARMAN_UTIL_CAP).ifPresent(cap -> {
+            cap.setUltimateLifeform(value);
+        });
+    }
 
     public static boolean isUltimatePillarman(LivingEntity entity) {
         if (!(entity instanceof PlayerEntity)) {
@@ -35,12 +47,20 @@ public class UltimateLifeformHandler {
         if (!PillarmanUtil.isPillarman(player)) {
             return false;
         }
+        if (player.getPersistentData().getBoolean(ULTIMATE_TAG)) {
+            return true;
+        }
         return player.getCapability(PillarmanUtilCapProvider.PILLARMAN_UTIL_CAP)
                 .map(PillarmanUtilCap::isUltimateLifeform)
                 .orElse(false);
     }
 
     public static void applyUltimateAttributes(PlayerEntity player) {
+        if (player == null) {
+            return;
+        }
+        player.getPersistentData().putBoolean(ULTIMATE_TAG, true);
+
         ModifiableAttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null && maxHealth.getModifier(ULTIMATE_HEALTH_UUID) == null) {
             maxHealth.addPermanentModifier(new AttributeModifier(
@@ -92,9 +112,24 @@ public class UltimateLifeformHandler {
         LivingEntity entity = event.getEntityLiving();
         if (entity != null && isUltimatePillarman(entity)) {
             DamageSource source = event.getSource();
-            if (source == DamageSource.LAVA || source.isFire() || source == DamageSource.DROWN || source == DamageSource.IN_FIRE || source == DamageSource.ON_FIRE || source == DamageSource.HOT_FLOOR) {
+            if (source == DamageSource.LAVA
+                    || source.isFire()
+                    || source == DamageSource.DROWN
+                    || source == DamageSource.IN_FIRE
+                    || source == DamageSource.ON_FIRE
+                    || source == DamageSource.HOT_FLOOR) {
                 event.setCanceled(true);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerClone(PlayerEvent.Clone event) {
+        PlayerEntity oldPlayer = event.getOriginal();
+        PlayerEntity newPlayer = event.getPlayer();
+        CompoundNBT oldData = oldPlayer.getPersistentData();
+        if (oldData.getBoolean(ULTIMATE_TAG)) {
+            setUltimatePillarman(newPlayer, true);
         }
     }
 
