@@ -106,12 +106,3 @@ public class PredictedMaskItem extends StoneMaskItem {
     }
 }
 
-+-+-
-    +-
-    +-
-    +-
-    +-
-    +-
-    +-
-    +-
-    +-
