@@ -1,1 +1,22 @@
-
+{
+  "display": {
+    "icon": {
+      "item": "stone_legacy:wind_stone_mask"
+    },
+    "title": {
+      "translate": "advancement.stone_legacy.ultimate_lifeform.title"
+    },
+    "description": {
+      "translate": "advancement.stone_legacy.ultimate_lifeform.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "become_ultimate": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
