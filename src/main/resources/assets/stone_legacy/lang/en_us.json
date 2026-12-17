@@ -15,5 +15,7 @@
   "action.stone_legacy.vampirism_wait_order": "Wait Order",
 
   "commands.jojozombie.setowner.success.single": "Owner %s set successfully to %s",
-  "commands.jojozombie.setowner.success.multiple": "Owner %s set successfully to %s entities"
+  "commands.jojozombie.setowner.success.multiple": "Owner %s set successfully to %s entities" , "advancement.stone_legacy.ultimate_lifeform.title": "The Ultimate Lifeform",
+  "advancement.stone_legacy.ultimate_lifeform.desc": "Awaken as a Pillar Man using a Stone Mask with the Red Stone of Aja"
+
 }
