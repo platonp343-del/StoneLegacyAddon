@@ -1,5 +1,6 @@
 package dikiy.weever.stone_legacy.items;
 
+import com.github.standobyte.jojo.block.StoneMaskBlock;
 import com.github.standobyte.jojo.init.ModStatusEffects;
 import com.github.standobyte.jojo.init.power.non_stand.ModPowers;
 import com.github.standobyte.jojo.item.StoneMaskItem;
@@ -9,6 +10,8 @@ import dikiy.weever.stone_legacy.capability.PillarmanUtilProvider;
 import dikiy.weever.stone_legacy.event.UltimateLifeformHandler;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
+import net.minecraft.item.IArmorMaterial;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.util.ActionResult;
@@ -20,15 +23,15 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class PredictedMaskItem extends StoneMaskItem {
-    private final PillarmanData.Mode mode;
+    private final PillarmanData.Mode predictionMode;
 
-    public PredictedMaskItem(Properties properties, PillarmanData.Mode mode) {
-        super(properties);
-        this.mode = mode;
+    public PredictedMaskItem(IArmorMaterial material, EquipmentSlotType slot, Properties properties, StoneMaskBlock block) {
+        super(material, slot, properties, block);
+        this.predictionMode = properties.predictionMode;
     }
 
-    public PillarmanData.Mode getMode() {
-        return this.mode;
+    public PillarmanData.Mode getPredictionMode() {
+        return this.predictionMode;
     }
 
     @Override
@@ -103,6 +106,15 @@ public class PredictedMaskItem extends StoneMaskItem {
             if (!player.inventory.add(maskCopy)) {
                 player.drop(maskCopy, false);
             }
+        }
+    }
+
+    public static class Properties extends Item.Properties {
+        private PillarmanData.Mode predictionMode;
+
+        public Properties prediction(PillarmanData.Mode mode) {
+            this.predictionMode = mode;
+            return this;
         }
     }
 }
