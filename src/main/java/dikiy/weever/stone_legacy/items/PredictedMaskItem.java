@@ -11,7 +11,6 @@ import dikiy.weever.stone_legacy.event.UltimateLifeformHandler;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
@@ -46,20 +45,15 @@ public class PredictedMaskItem extends StoneMaskItem {
         return this.predictionMode;
     }
 
-    private boolean hasBloodNearbyOrSelf(PlayerEntity player) {
-        if (player.hasEffect(ModStatusEffects.BLEEDING.get())
-                || player.hurtTime > 0
-                || !(player.getHealth() >= player.getMaxHealth())) {
+    private boolean hasFreshBlood(PlayerEntity player) {
+        if (player.hasEffect(ModStatusEffects.BLEEDING.get())) {
             return true;
         }
-        if (player.getLastHurtMob() != null && (player.tickCount - player.getLastHurtMobTimestamp()) <= 100) {
+        if (player.hurtTime > 0) {
             return true;
         }
-        List<LivingEntity> nearby = player.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(5.0D));
-        for (LivingEntity entity : nearby) {
-            if (entity != player && (entity.hurtTime > 0 || entity.hasEffect(ModStatusEffects.BLEEDING.get()) || !(entity.getHealth() >= entity.getMaxHealth()))) {
-                return true;
-            }
+        if (player.getLastHurtMob() != null && (player.tickCount - player.getLastHurtMobTimestamp()) <= 40) {
+            return true;
         }
         return false;
     }
@@ -77,7 +71,7 @@ public class PredictedMaskItem extends StoneMaskItem {
 
     @Override
     public void onArmorTick(ItemStack stack, World world, PlayerEntity player) {
-        if (!world.isClientSide() && hasBloodNearbyOrSelf(player)) {
+        if (!world.isClientSide() && hasFreshBlood(player)) {
             if (tryActivateUltimate(player, stack, true)) {
                 return;
             }
@@ -97,10 +91,10 @@ public class PredictedMaskItem extends StoneMaskItem {
             return false;
         }
 
-        if (!hasBloodNearbyOrSelf(player)) {
+        if (!hasFreshBlood(player)) {
             if (!player.level.isClientSide()) {
                 player.displayClientMessage(
-                        new StringTextComponent("Mask requires blood (yours or a hit target) to activate!").withStyle(TextFormatting.RED),
+                        new StringTextComponent("Mask requires fresh blood (take damage, bleed, or hit a mob)!").withStyle(TextFormatting.RED),
                         true
                 );
             }
